@@ -497,18 +497,49 @@
     <!-- 4. PUAN & SIRALAMA -->
     <section class="tab-page" id="page-puan">
       <div class="card">
-        <h2>YKS Sayısal Puan & Sıralama (2022–2026)</h2>
-        <p class="muted mb-8">Tahmini hesaplama (OBP dahil). Hedefin: 100.000 – 150.000 bandı için düzenli AYT artışı kritiktir.</p>
-        <div class="grid-2 mb-8">
-          <div>
-            <label for="calcTyt">TYT Toplam Net (max 120)</label>
-            <input id="calcTyt" type="number" step="0.25" min="0" max="120" value="63.25" />
-          </div>
-          <div>
-            <label for="calcAyt">AYT Sayısal Net (max 80)</label>
-            <input id="calcAyt" type="number" step="0.25" min="0" max="80" value="30" />
+        <h2>YKS Puan & Sıralama (2022–2026)</h2>
+        <p class="muted mb-8">TYT ve Sayısal için ayrı ham/yerleştirme puanı, OBP/Kırık OBP katkısı ve 2022–2026 tahmini sıralama bandı.</p>
+
+        <div class="seg" style="grid-template-columns:1fr 1fr;">
+          <button type="button" class="active" id="modeBtnQuick" onclick="setRankMode('quick')">Hızlı (Toplam Net)</button>
+          <button type="button" id="modeBtnDetail" onclick="setRankMode('detail')">Detaylı (Ders Bazlı)</button>
+        </div>
+
+        <div class="row-actions mb-8">
+          <button type="button" class="btn btn-ghost btn-sm" onclick="fillLastTyt()">Son TYT'mi Doldur</button>
+          <button type="button" class="btn btn-ghost btn-sm" onclick="fillLastAyt()">Son AYT'mi Doldur</button>
+        </div>
+
+        <div id="rankQuickWrap">
+          <div class="grid-2 mb-8">
+            <div>
+              <label for="calcTyt">TYT Toplam Net (max 120)</label>
+              <input id="calcTyt" type="number" step="0.25" min="0" max="120" value="63.25" />
+            </div>
+            <div>
+              <label for="calcAyt">AYT Sayısal Net (max 80)</label>
+              <input id="calcAyt" type="number" step="0.25" min="0" max="80" value="30" />
+            </div>
           </div>
         </div>
+
+        <div id="rankDetailWrap" style="display:none;">
+          <h3>TYT Ders Netleri</h3>
+          <div class="grid-2 mb-8">
+            <div><label for="c_tyt_tr">Türkçe (40)</label><input id="c_tyt_tr" type="number" step="0.25" min="0" max="40" value="25" /></div>
+            <div><label for="c_tyt_sos">Sosyal (20)</label><input id="c_tyt_sos" type="number" step="0.25" min="0" max="20" value="12" /></div>
+            <div><label for="c_tyt_mat">Matematik (40)</label><input id="c_tyt_mat" type="number" step="0.25" min="0" max="40" value="16.25" /></div>
+            <div><label for="c_tyt_fen">Fen (20)</label><input id="c_tyt_fen" type="number" step="0.25" min="0" max="20" value="10" /></div>
+          </div>
+          <h3>AYT Sayısal Ders Netleri</h3>
+          <div class="grid-2 mb-8">
+            <div><label for="c_ayt_mat">Matematik (40)</label><input id="c_ayt_mat" type="number" step="0.25" min="0" max="40" value="15" /></div>
+            <div><label for="c_ayt_fiz">Fizik (14)</label><input id="c_ayt_fiz" type="number" step="0.25" min="0" max="14" value="5" /></div>
+            <div><label for="c_ayt_kim">Kimya (13)</label><input id="c_ayt_kim" type="number" step="0.25" min="0" max="13" value="5" /></div>
+            <div><label for="c_ayt_biy">Biyoloji (13)</label><input id="c_ayt_biy" type="number" step="0.25" min="0" max="13" value="5" /></div>
+          </div>
+        </div>
+
         <div class="grid-2 mb-8">
           <div>
             <label for="calcObp">Diploma Notu (50–100)</label>
@@ -516,27 +547,30 @@
           </div>
           <div style="display:flex; align-items:flex-end;">
             <label style="display:flex; align-items:center; gap:6px; margin-bottom:10px; cursor:pointer;">
-              <input id="calcKirik" type="checkbox" style="width:auto;" /> Kırık OBP
+              <input id="calcKirik" type="checkbox" style="width:auto;" /> Kırık OBP (×0.06)
             </label>
           </div>
         </div>
-        <div class="row-actions mb-8">
-          <button type="button" class="btn btn-green" onclick="calculateRank()">Hesapla</button>
-          <button type="button" class="btn btn-ghost" onclick="fillFromLast()">Son Denemelerden Al</button>
-        </div>
 
-        <div id="rankResult" style="display:none;">
+        <button type="button" class="btn btn-green" onclick="calculateRank()">Puan & Sıralama Hesapla</button>
+
+        <div id="rankResult" style="display:none; margin-top:12px;">
+          <div class="grid-3 mb-8">
+            <div class="stat"><div class="val" id="resObpKatki" style="color:#f59e0b;">-</div><div class="lbl">OBP Katkısı</div></div>
+            <div class="stat"><div class="val" id="resTytYerl">-</div><div class="lbl">TYT Yerl.</div></div>
+            <div class="stat"><div class="val" id="resYerl" style="color:#34d399;">-</div><div class="lbl">SAY Yerl.</div></div>
+          </div>
           <div class="grid-2 mb-8">
-            <div class="stat"><div class="val" id="resHam">-</div><div class="lbl">Tahmini Ham Puan</div></div>
-            <div class="stat"><div class="val" id="resYerl" style="color:#34d399;">-</div><div class="lbl">Yerleştirme Puanı</div></div>
+            <div class="stat"><div class="val" id="resTytHam" style="font-size:1.05rem;">-</div><div class="lbl">TYT Ham Puan</div></div>
+            <div class="stat"><div class="val" id="resHam" style="font-size:1.05rem;">-</div><div class="lbl">SAY Ham Puan</div></div>
           </div>
           <table class="rank-table">
             <thead>
-              <tr><th>Yıl</th><th>Tahmini Sayısal Sıralama Bandı</th></tr>
+              <tr><th>Yıl</th><th>TYT Sıralama</th><th>Sayısal Sıralama</th></tr>
             </thead>
             <tbody id="rankRows"></tbody>
           </table>
-          <p class="muted mt-8" style="font-size:0.72rem;">Not: Sıralamalar geçmiş yıl yığılmalarına göre yaklaşıktır; sınav zorluğuna göre ±%15–25 oynayabilir.</p>
+          <p class="muted mt-8" style="font-size:0.72rem;">Not: Sıralamalar 2022–2026 geçmiş yıl yığılmalarına göre yaklaşıktır; sınav zorluğu ve aday sayısına göre ±%15–25 oynayabilir.</p>
         </div>
       </div>
     </section>
@@ -1140,12 +1174,46 @@
       }).join('');
     }
 
-    function fillFromLast() {
+    let rankMode = 'quick';
+
+    function setRankMode(mode) {
+      rankMode = mode;
+      document.getElementById('modeBtnQuick').classList.toggle('active', mode === 'quick');
+      document.getElementById('modeBtnDetail').classList.toggle('active', mode === 'detail');
+      document.getElementById('rankQuickWrap').style.display = mode === 'quick' ? 'block' : 'none';
+      document.getElementById('rankDetailWrap').style.display = mode === 'detail' ? 'block' : 'none';
+    }
+
+    function fillLastTyt() {
       const lastTyt = [...state.exams].reverse().find(e => e.type === 'TYT');
-      const lastAyt = [...state.exams].reverse().find(e => e.type === 'AYT');
-      if (lastTyt) document.getElementById('calcTyt').value = lastTyt.totalNet;
-      if (lastAyt) document.getElementById('calcAyt').value = lastAyt.totalNet;
+      if (!lastTyt) { showToast('Henüz TYT denemesi yok'); return; }
+      document.getElementById('calcTyt').value = lastTyt.totalNet;
+      if (lastTyt.branches) {
+        if (lastTyt.branches['TYT Türkçe']) document.getElementById('c_tyt_tr').value = lastTyt.branches['TYT Türkçe'].net;
+        if (lastTyt.branches['TYT Sosyal']) document.getElementById('c_tyt_sos').value = lastTyt.branches['TYT Sosyal'].net;
+        if (lastTyt.branches['TYT Matematik']) document.getElementById('c_tyt_mat').value = lastTyt.branches['TYT Matematik'].net;
+        if (lastTyt.branches['TYT Fen']) document.getElementById('c_tyt_fen').value = lastTyt.branches['TYT Fen'].net;
+      }
+      showToast('Son TYT dolduruldu');
       calculateRank();
+    }
+
+    function fillLastAyt() {
+      const lastAyt = [...state.exams].reverse().find(e => e.type === 'AYT');
+      if (!lastAyt) { showToast('Henüz AYT denemesi yok'); return; }
+      document.getElementById('calcAyt').value = lastAyt.totalNet;
+      if (lastAyt.branches) {
+        if (lastAyt.branches['AYT Matematik']) document.getElementById('c_ayt_mat').value = lastAyt.branches['AYT Matematik'].net;
+        if (lastAyt.branches['AYT Fizik']) document.getElementById('c_ayt_fiz').value = lastAyt.branches['AYT Fizik'].net;
+        if (lastAyt.branches['AYT Kimya']) document.getElementById('c_ayt_kim').value = lastAyt.branches['AYT Kimya'].net;
+        if (lastAyt.branches['AYT Biyoloji']) document.getElementById('c_ayt_biy').value = lastAyt.branches['AYT Biyoloji'].net;
+      }
+      showToast('Son AYT dolduruldu');
+      calculateRank();
+    }
+
+    function clampNum(id, minV, maxV) {
+      return Math.max(minV, Math.min(maxV, parseFloat(document.getElementById(id).value) || 0));
     }
 
     function estimateBand(score, yearFactor) {
@@ -1169,18 +1237,63 @@
       return '550.000+';
     }
 
+    function estimateTytBand(score, yearFactor) {
+      const s = score * yearFactor;
+      const points = [
+        [525, '1.000 – 5.000'],
+        [490, '5.000 – 20.000'],
+        [455, '20.000 – 50.000'],
+        [420, '50.000 – 110.000'],
+        [385, '110.000 – 210.000'],
+        [355, '210.000 – 350.000'],
+        [325, '350.000 – 560.000'],
+        [295, '560.000 – 850.000'],
+        [265, '850.000 – 1.25M'],
+        [0, '1.25M+']
+      ];
+      for (const [thr, label] of points) {
+        if (s >= thr) return label;
+      }
+      return '1.25M+';
+    }
+
     function calculateRank() {
-      const tyt = Math.max(0, Math.min(120, parseFloat(document.getElementById('calcTyt').value) || 0));
-      const ayt = Math.max(0, Math.min(80, parseFloat(document.getElementById('calcAyt').value) || 0));
-      const diploma = Math.max(50, Math.min(100, parseFloat(document.getElementById('calcObp').value) || 80));
+      let tytHam = 100;
+      let sayHam = 100;
+
+      if (rankMode === 'detail') {
+        const tr = clampNum('c_tyt_tr', 0, 40);
+        const sos = clampNum('c_tyt_sos', 0, 20);
+        const tmat = clampNum('c_tyt_mat', 0, 40);
+        const fen = clampNum('c_tyt_fen', 0, 20);
+        const amat = clampNum('c_ayt_mat', 0, 40);
+        const fiz = clampNum('c_ayt_fiz', 0, 14);
+        const kim = clampNum('c_ayt_kim', 0, 13);
+        const biy = clampNum('c_ayt_biy', 0, 13);
+
+        tytHam = Math.min(500, 100 + tr * 3.3 + sos * 3.4 + tmat * 3.3 + fen * 3.4);
+        const tytKatki = tr * 1.32 + sos * 1.36 + tmat * 1.32 + fen * 1.36;
+        const aytKatki = amat * 3.0 + fiz * 2.85 + kim * 3.07 + biy * 3.07;
+        sayHam = Math.min(500, 100 + tytKatki + aytKatki);
+      } else {
+        const tyt = clampNum('calcTyt', 0, 120);
+        const ayt = clampNum('calcAyt', 0, 80);
+        tytHam = Math.min(500, 100 + tyt * 3.33);
+        sayHam = Math.min(500, 100 + tyt * 1.33 + ayt * 3.00);
+      }
+
+      const diploma = clampNum('calcObp', 50, 100);
       const kirik = document.getElementById('calcKirik').checked;
-
-      const ham = Math.min(500, 100 + tyt * 1.33 + ayt * 3.00);
       const obpKatki = diploma * 5 * (kirik ? 0.06 : 0.12);
-      const yerl = ham + obpKatki;
 
-      document.getElementById('resHam').textContent = ham.toFixed(2);
-      document.getElementById('resYerl').textContent = yerl.toFixed(2);
+      const tytYerl = tytHam + obpKatki;
+      const sayYerl = sayHam + obpKatki;
+
+      document.getElementById('resObpKatki').textContent = '+' + obpKatki.toFixed(2);
+      document.getElementById('resTytHam').textContent = tytHam.toFixed(2);
+      document.getElementById('resTytYerl').textContent = tytYerl.toFixed(2);
+      document.getElementById('resHam').textContent = sayHam.toFixed(2);
+      document.getElementById('resYerl').textContent = sayYerl.toFixed(2);
 
       const years = [
         { y: '2026 (Tahmin)', f: 1.00 },
@@ -1190,7 +1303,7 @@
         { y: '2022', f: 0.95 }
       ];
       document.getElementById('rankRows').innerHTML = years.map(it =>
-        `<tr><td><strong>${it.y}</strong></td><td>${estimateBand(yerl, it.f)}</td></tr>`
+        `<tr><td><strong>${it.y}</strong></td><td>${estimateTytBand(tytYerl, it.f)}</td><td>${estimateBand(sayYerl, it.f)}</td></tr>`
       ).join('');
       document.getElementById('rankResult').style.display = 'block';
     }
