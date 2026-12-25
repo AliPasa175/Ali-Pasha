@@ -359,6 +359,18 @@
     .empty { text-align: center; color: var(--muted); font-size: 0.84rem; padding: 18px 8px; }
     .bar-bg { width: 100%; height: 8px; background: #0b1220; border-radius: 99px; overflow: hidden; margin-top: 4px; }
     .bar-fill { height: 100%; background: linear-gradient(90deg, #3b82f6, #10b981); border-radius: 99px; }
+    .edit-box {
+      margin-top: 10px;
+      padding: 10px;
+      background: #0b1220;
+      border: 1px solid rgba(59, 130, 246, 0.45);
+      border-radius: 10px;
+    }
+    .edit-box h4 {
+      font-size: 0.82rem;
+      color: #93c5fd;
+      margin-bottom: 8px;
+    }
   </style>
 </head>
 <body>
@@ -942,11 +954,132 @@
               ${(e.weakTopics || []).map(t => `<span class="chip warn">⚠ ${escapeHtml(t)}</span>`).join('')}
             </div>
             <div class="row-actions">
+              <button type="button" class="btn btn-ghost btn-sm" onclick="toggleEditExam(${e.id})">${editingExamId === e.id ? 'Kapat' : 'Düzenle / Konu Ekle'}</button>
               <button type="button" class="btn btn-red btn-sm" onclick="deleteExam(${e.id})">Sil</button>
             </div>
+            ${editingExamId === e.id ? renderEditExamForm(e) : ''}
           </div>
         `).join('');
       }
+    }
+
+    let editingExamId = null;
+
+    function toggleEditExam(id) {
+      editingExamId = (editingExamId === id) ? null : id;
+      renderAnalysis();
+    }
+
+    function renderEditExamForm(e) {
+      const entries = Object.entries(e.branches || {});
+      const branchesHtml = entries.map(([k, v], i) => `
+        <div class="branch-row" style="margin-bottom:6px; padding:6px;">
+          <div class="bname" style="font-size:0.76rem;">${escapeHtml(k.replace(/^(TYT |AYT )/, ''))}</div>
+          <input type="number" min="0" max="${MAX_MAP[k] || 40}" step="1" id="ed_d_${e.id}_${i}" value="${v.d}" oninput="updateEditNet(${e.id}, ${entries.length})" />
+          <input type="number" min="0" max="${MAX_MAP[k] || 40}" step="1" id="ed_y_${e.id}_${i}" value="${v.y}" oninput="updateEditNet(${e.id}, ${entries.length})" />
+          <div class="bnet" id="ed_n_${e.id}_${i}" style="font-size:0.8rem;">${Number(v.net).toFixed(2)}</div>
+        </div>
+      `).join('');
+
+      return `
+        <div class="edit-box">
+          <h4>Denemeyi Güncelle / Sonradan Yanlış & Konu Ekle</h4>
+          <div class="grid-2 mb-8">
+            <div>
+              <label for="ed_name_${e.id}">Deneme Adı</label>
+              <input id="ed_name_${e.id}" type="text" value="${escapeHtml(e.name)}" style="padding:7px; font-size:0.84rem;" />
+            </div>
+            <div>
+              <label for="ed_date_${e.id}">Tarih</label>
+              <input id="ed_date_${e.id}" type="date" value="${e.date}" style="padding:7px; font-size:0.84rem;" />
+            </div>
+          </div>
+          <div class="branch-row" style="background:transparent; padding:0 6px 2px; margin-bottom:2px;">
+            <span class="muted" style="font-size:0.66rem;">DERS</span>
+            <span class="muted" style="font-size:0.66rem; text-align:center;">DOĞRU</span>
+            <span class="muted" style="font-size:0.66rem; text-align:center;">YANLIŞ</span>
+            <span class="muted" style="font-size:0.66rem; text-align:right;">NET</span>
+          </div>
+          ${branchesHtml}
+          <div class="total-bar" style="padding:7px 10px; margin:8px 0;">
+            <span style="font-size:0.8rem; font-weight:700;">Güncel Toplam Net</span>
+            <strong id="ed_total_${e.id}" style="font-size:1.05rem;">${Number(e.totalNet).toFixed(2)}</strong>
+          </div>
+          <div class="mb-8">
+            <label for="ed_weak_${e.id}">Eksik / Yanlış Konular (virgülle ayır)</label>
+            <input id="ed_weak_${e.id}" type="text" placeholder="Örn: Limit, Optik, Mol" value="${escapeHtml((e.weakTopics || []).join(', '))}" style="padding:8px; font-size:0.84rem;" />
+          </div>
+          <div class="row-actions">
+            <button type="button" class="btn btn-green btn-sm" onclick="saveEditedExam(${e.id})">Değişiklikleri Kaydet</button>
+            <button type="button" class="btn btn-ghost btn-sm" onclick="toggleEditExam(${e.id})">İptal</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function updateEditNet(id, count) {
+      let total = 0;
+      for (let i = 0; i < count; i++) {
+        const dEl = document.getElementById(`ed_d_${id}_${i}`);
+        const yEl = document.getElementById(`ed_y_${id}_${i}`);
+        const nEl = document.getElementById(`ed_n_${id}_${i}`);
+        if (!dEl || !yEl || !nEl) continue;
+        const d = Math.max(0, parseFloat(dEl.value) || 0);
+        const y = Math.max(0, parseFloat(yEl.value) || 0);
+        const net = d - (y / 4);
+        nEl.textContent = net.toFixed(2);
+        total += net;
+      }
+      const totEl = document.getElementById(`ed_total_${id}`);
+      if (totEl) totEl.textContent = total.toFixed(2);
+    }
+
+    function saveEditedExam(id) {
+      const e = state.exams.find(x => x.id === id);
+      if (!e) return;
+
+      const nameEl = document.getElementById(`ed_name_${id}`);
+      const dateEl = document.getElementById(`ed_date_${id}`);
+      const weakEl = document.getElementById(`ed_weak_${id}`);
+
+      if (nameEl) e.name = nameEl.value.trim() || e.name;
+      if (dateEl && dateEl.value) e.date = dateEl.value;
+
+      const entries = Object.entries(e.branches || {});
+      const updatedBranches = {};
+      let totalNet = 0;
+      entries.forEach(([k, v], i) => {
+        const dEl = document.getElementById(`ed_d_${id}_${i}`);
+        const yEl = document.getElementById(`ed_y_${id}_${i}`);
+        const d = Math.max(0, parseFloat(dEl ? dEl.value : v.d) || 0);
+        const y = Math.max(0, parseFloat(yEl ? yEl.value : v.y) || 0);
+        const net = +(d - y / 4).toFixed(2);
+        updatedBranches[k] = { d, y, net };
+        totalNet += net;
+      });
+      e.branches = updatedBranches;
+      e.totalNet = +totalNet.toFixed(2);
+
+      const oldWeakLower = (e.weakTopics || []).map(x => x.toLowerCase());
+      const newWeak = weakEl && weakEl.value.trim()
+        ? weakEl.value.split(',').map(s => s.trim()).filter(Boolean)
+        : [];
+      e.weakTopics = newWeak;
+
+      // Sadece yeni eklenen konuları Konular listesine aktar (tekrar sayısını gereksiz şişirmemek için)
+      newWeak.forEach(t => {
+        if (!oldWeakLower.includes(t.toLowerCase())) {
+          const subj = e.type === 'BRANS' && entries.length ? entries[0][0] : inferSubjectFromTopic(t);
+          addOrIncrementTopic(subj, t, 0);
+        }
+      });
+
+      state.exams.sort((a, b) => a.date.localeCompare(b.date) || a.id - b.id);
+      editingExamId = null;
+      saveState();
+      renderAnalysis();
+      renderTopics();
+      showToast('Deneme güncellendi!');
     }
 
     function drawChart(list) {
