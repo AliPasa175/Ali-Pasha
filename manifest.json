@@ -1,12 +1,21 @@
 {
   "name": "YKS Deneme Analiz",
   "short_name": "YKS Analiz",
-  "start_url": "./index.html",
+  "description": "TYT ve AYT deneme net hesaplama, konu analizi, video takip ve sıralama tahmin uygulaması.",
+  "start_url": "/Ali-Pasha/",
+  "scope": "/Ali-Pasha/",
   "display": "standalone",
+  "orientation": "portrait",
   "background_color": "#0f172a",
   "theme_color": "#0f172a",
-  "orientation": "portrait",
+  "lang": "tr",
   "icons": [
+    {
+      "src": "icon-512.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
     {
       "src": "icon-512.png",
       "sizes": "512x512",
