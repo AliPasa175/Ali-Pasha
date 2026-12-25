@@ -494,7 +494,7 @@
         </div>
         <div class="mb-8">
           <label for="quickVideoCount">Kaç Video Var? (opsiyonel, örn: 5 yazarsan 1–5 arası otomatik oluşturur)</label>
-          <input id="quickVideoCount" type="number" min="0" max="30" placeholder="Örn: 5" />
+          <input id="quickVideoCount" type="number" min="0" max="30" placeholder="Örn: 5" oninput="enforceMaxInput(this, 0, 30)" />
         </div>
         <button type="button" class="btn" onclick="addQuickTopic()">Listeye Ekle</button>
       </div>
@@ -526,11 +526,11 @@
           <div class="grid-2 mb-8">
             <div>
               <label for="calcTyt">TYT Toplam Net (max 120)</label>
-              <input id="calcTyt" type="number" step="0.25" min="0" max="120" value="63.25" />
+              <input id="calcTyt" type="number" step="0.25" min="0" max="120" value="63.25" oninput="enforceMaxInput(this, 0, 120)" />
             </div>
             <div>
               <label for="calcAyt">AYT Sayısal Net (max 80)</label>
-              <input id="calcAyt" type="number" step="0.25" min="0" max="80" value="30" />
+              <input id="calcAyt" type="number" step="0.25" min="0" max="80" value="30" oninput="enforceMaxInput(this, 0, 80)" />
             </div>
           </div>
         </div>
@@ -538,24 +538,24 @@
         <div id="rankDetailWrap" style="display:none;">
           <h3>TYT Ders Netleri</h3>
           <div class="grid-2 mb-8">
-            <div><label for="c_tyt_tr">Türkçe (40)</label><input id="c_tyt_tr" type="number" step="0.25" min="0" max="40" value="25" /></div>
-            <div><label for="c_tyt_sos">Sosyal (20)</label><input id="c_tyt_sos" type="number" step="0.25" min="0" max="20" value="12" /></div>
-            <div><label for="c_tyt_mat">Matematik (40)</label><input id="c_tyt_mat" type="number" step="0.25" min="0" max="40" value="16.25" /></div>
-            <div><label for="c_tyt_fen">Fen (20)</label><input id="c_tyt_fen" type="number" step="0.25" min="0" max="20" value="10" /></div>
+            <div><label for="c_tyt_tr">Türkçe (40)</label><input id="c_tyt_tr" type="number" step="0.25" min="0" max="40" value="25" oninput="enforceMaxInput(this, 0, 40)" /></div>
+            <div><label for="c_tyt_sos">Sosyal (20)</label><input id="c_tyt_sos" type="number" step="0.25" min="0" max="20" value="12" oninput="enforceMaxInput(this, 0, 20)" /></div>
+            <div><label for="c_tyt_mat">Matematik (40)</label><input id="c_tyt_mat" type="number" step="0.25" min="0" max="40" value="16.25" oninput="enforceMaxInput(this, 0, 40)" /></div>
+            <div><label for="c_tyt_fen">Fen (20)</label><input id="c_tyt_fen" type="number" step="0.25" min="0" max="20" value="10" oninput="enforceMaxInput(this, 0, 20)" /></div>
           </div>
           <h3>AYT Sayısal Ders Netleri</h3>
           <div class="grid-2 mb-8">
-            <div><label for="c_ayt_mat">Matematik (40)</label><input id="c_ayt_mat" type="number" step="0.25" min="0" max="40" value="15" /></div>
-            <div><label for="c_ayt_fiz">Fizik (14)</label><input id="c_ayt_fiz" type="number" step="0.25" min="0" max="14" value="5" /></div>
-            <div><label for="c_ayt_kim">Kimya (13)</label><input id="c_ayt_kim" type="number" step="0.25" min="0" max="13" value="5" /></div>
-            <div><label for="c_ayt_biy">Biyoloji (13)</label><input id="c_ayt_biy" type="number" step="0.25" min="0" max="13" value="5" /></div>
+            <div><label for="c_ayt_mat">Matematik (40)</label><input id="c_ayt_mat" type="number" step="0.25" min="0" max="40" value="15" oninput="enforceMaxInput(this, 0, 40)" /></div>
+            <div><label for="c_ayt_fiz">Fizik (14)</label><input id="c_ayt_fiz" type="number" step="0.25" min="0" max="14" value="5" oninput="enforceMaxInput(this, 0, 14)" /></div>
+            <div><label for="c_ayt_kim">Kimya (13)</label><input id="c_ayt_kim" type="number" step="0.25" min="0" max="13" value="5" oninput="enforceMaxInput(this, 0, 13)" /></div>
+            <div><label for="c_ayt_biy">Biyoloji (13)</label><input id="c_ayt_biy" type="number" step="0.25" min="0" max="13" value="5" oninput="enforceMaxInput(this, 0, 13)" /></div>
           </div>
         </div>
 
         <div class="grid-2 mb-8">
           <div>
             <label for="calcObp">Diploma Notu (50–100)</label>
-            <input id="calcObp" type="number" step="0.1" min="50" max="100" value="85" />
+            <input id="calcObp" type="number" step="0.1" min="50" max="100" value="85" oninput="enforceMaxInput(this, 0, 100)" />
           </div>
           <div style="display:flex; align-items:flex-end;">
             <label style="display:flex; align-items:center; gap:6px; margin-bottom:10px; cursor:pointer;">
@@ -769,28 +769,63 @@
       return BRANCH_SCHEMAS[currentType];
     }
 
+    function enforceMaxInput(el, minV, maxV) {
+      if (!el || el.value === '') return;
+      let val = parseFloat(el.value);
+      if (isNaN(val)) return;
+      if (val < minV) { el.value = minV; return; }
+      if (val > maxV) {
+        el.value = maxV;
+        showToast(`En fazla ${maxV} girilebilir!`);
+      }
+    }
+
     function renderBranchInputs() {
       const wrap = document.getElementById('branchInputs');
       const schema = getActiveSchema();
       wrap.innerHTML = schema.map((b, i) => `
         <div class="branch-row">
           <div class="bname">${b.key}<span class="bmax">Max ${b.max}</span></div>
-          <input type="number" min="0" max="${b.max}" step="1" placeholder="D" id="d_${i}" oninput="updateLiveNet()" />
-          <input type="number" min="0" max="${b.max}" step="1" placeholder="Y" id="y_${i}" oninput="updateLiveNet()" />
+          <input type="number" min="0" max="${b.max}" step="1" placeholder="D" id="d_${i}" oninput="updateLiveNet(${i}, 'd')" />
+          <input type="number" min="0" max="${b.max}" step="1" placeholder="Y" id="y_${i}" oninput="updateLiveNet(${i}, 'y')" />
           <div class="bnet" id="n_${i}">0.00</div>
         </div>
       `).join('');
       updateLiveNet();
     }
 
-    function updateLiveNet() {
+    function updateLiveNet(changedIdx = -1, changedField = '') {
       const schema = getActiveSchema();
       let total = 0;
       schema.forEach((b, i) => {
-        let d = parseFloat(document.getElementById('d_' + i).value) || 0;
-        let y = parseFloat(document.getElementById('y_' + i).value) || 0;
-        if (d < 0) d = 0;
-        if (y < 0) y = 0;
+        const dEl = document.getElementById('d_' + i);
+        const yEl = document.getElementById('y_' + i);
+        let d = dEl.value === '' ? 0 : (parseFloat(dEl.value) || 0);
+        let y = yEl.value === '' ? 0 : (parseFloat(yEl.value) || 0);
+
+        if (d < 0) { d = 0; dEl.value = 0; }
+        if (y < 0) { y = 0; yEl.value = 0; }
+        if (d > b.max) {
+          d = b.max;
+          dEl.value = b.max;
+          showToast(`${b.key} en fazla ${b.max} soru!`);
+        }
+        if (y > b.max) {
+          y = b.max;
+          yEl.value = b.max;
+          showToast(`${b.key} en fazla ${b.max} soru!`);
+        }
+        if (d + y > b.max) {
+          if (i === changedIdx && changedField === 'y') {
+            y = Math.max(0, b.max - d);
+            yEl.value = y;
+          } else {
+            d = Math.max(0, b.max - y);
+            dEl.value = d;
+          }
+          showToast(`${b.key}: Doğru + Yanlış en fazla ${b.max} olabilir!`);
+        }
+
         const net = d - (y / 4);
         total += net;
         document.getElementById('n_' + i).textContent = net.toFixed(2);
@@ -851,8 +886,9 @@
       let totalNet = 0;
 
       schema.forEach((b, i) => {
-        const d = parseFloat(document.getElementById('d_' + i).value) || 0;
-        const y = parseFloat(document.getElementById('y_' + i).value) || 0;
+        let d = Math.max(0, Math.min(b.max, parseFloat(document.getElementById('d_' + i).value) || 0));
+        let y = Math.max(0, Math.min(b.max, parseFloat(document.getElementById('y_' + i).value) || 0));
+        if (d + y > b.max) y = Math.max(0, b.max - d);
         const net = +(d - y / 4).toFixed(2);
         branches[b.key] = { d, y, net };
         totalNet += net;
@@ -975,8 +1011,8 @@
       const branchesHtml = entries.map(([k, v], i) => `
         <div class="branch-row" style="margin-bottom:6px; padding:6px;">
           <div class="bname" style="font-size:0.76rem;">${escapeHtml(k.replace(/^(TYT |AYT )/, ''))}</div>
-          <input type="number" min="0" max="${MAX_MAP[k] || 40}" step="1" id="ed_d_${e.id}_${i}" value="${v.d}" oninput="updateEditNet(${e.id}, ${entries.length})" />
-          <input type="number" min="0" max="${MAX_MAP[k] || 40}" step="1" id="ed_y_${e.id}_${i}" value="${v.y}" oninput="updateEditNet(${e.id}, ${entries.length})" />
+          <input type="number" min="0" max="${MAX_MAP[k] || 40}" step="1" id="ed_d_${e.id}_${i}" value="${v.d}" oninput="updateEditNet(${e.id}, ${entries.length}, ${i}, 'd')" />
+          <input type="number" min="0" max="${MAX_MAP[k] || 40}" step="1" id="ed_y_${e.id}_${i}" value="${v.y}" oninput="updateEditNet(${e.id}, ${entries.length}, ${i}, 'y')" />
           <div class="bnet" id="ed_n_${e.id}_${i}" style="font-size:0.8rem;">${Number(v.net).toFixed(2)}</div>
         </div>
       `).join('');
@@ -1017,15 +1053,35 @@
       `;
     }
 
-    function updateEditNet(id, count) {
+    function updateEditNet(id, count, changedIdx = -1, changedField = '') {
+      const exam = state.exams.find(x => x.id === id);
+      const entries = exam ? Object.entries(exam.branches || {}) : [];
       let total = 0;
       for (let i = 0; i < count; i++) {
         const dEl = document.getElementById(`ed_d_${id}_${i}`);
         const yEl = document.getElementById(`ed_y_${id}_${i}`);
         const nEl = document.getElementById(`ed_n_${id}_${i}`);
         if (!dEl || !yEl || !nEl) continue;
-        const d = Math.max(0, parseFloat(dEl.value) || 0);
-        const y = Math.max(0, parseFloat(yEl.value) || 0);
+        const key = entries[i] ? entries[i][0] : '';
+        const maxQ = MAX_MAP[key] || 40;
+        let d = dEl.value === '' ? 0 : (parseFloat(dEl.value) || 0);
+        let y = yEl.value === '' ? 0 : (parseFloat(yEl.value) || 0);
+
+        if (d < 0) { d = 0; dEl.value = 0; }
+        if (y < 0) { y = 0; yEl.value = 0; }
+        if (d > maxQ) { d = maxQ; dEl.value = maxQ; showToast(`${key} en fazla ${maxQ} soru!`); }
+        if (y > maxQ) { y = maxQ; yEl.value = maxQ; showToast(`${key} en fazla ${maxQ} soru!`); }
+        if (d + y > maxQ) {
+          if (i === changedIdx && changedField === 'y') {
+            y = Math.max(0, maxQ - d);
+            yEl.value = y;
+          } else {
+            d = Math.max(0, maxQ - y);
+            dEl.value = d;
+          }
+          showToast(`${key}: Doğru + Yanlış en fazla ${maxQ} olabilir!`);
+        }
+
         const net = d - (y / 4);
         nEl.textContent = net.toFixed(2);
         total += net;
@@ -1049,10 +1105,12 @@
       const updatedBranches = {};
       let totalNet = 0;
       entries.forEach(([k, v], i) => {
+        const maxQ = MAX_MAP[k] || 40;
         const dEl = document.getElementById(`ed_d_${id}_${i}`);
         const yEl = document.getElementById(`ed_y_${id}_${i}`);
-        const d = Math.max(0, parseFloat(dEl ? dEl.value : v.d) || 0);
-        const y = Math.max(0, parseFloat(yEl ? yEl.value : v.y) || 0);
+        let d = Math.max(0, Math.min(maxQ, parseFloat(dEl ? dEl.value : v.d) || 0));
+        let y = Math.max(0, Math.min(maxQ, parseFloat(yEl ? yEl.value : v.y) || 0));
+        if (d + y > maxQ) y = Math.max(0, maxQ - d);
         const net = +(d - y / 4).toFixed(2);
         updatedBranches[k] = { d, y, net };
         totalNet += net;
