@@ -118,7 +118,7 @@
     .btn-green { background: var(--green); }
     .btn-red { background: var(--accent); }
     .btn-ghost { background: var(--surface2); border: 1px solid var(--border); color: var(--text); }
-    .btn-sm { padding: 6px 10px; font-size: 0.78rem; width: auto; border-radius: 8px; }
+    .btn-sm { padding: 6px 10px; font-size: 0.76rem; width: auto; border-radius: 8px; }
     .seg {
       display: grid;
       grid-template-columns: 1fr 1fr 1fr;
@@ -185,18 +185,20 @@
       color: #cbd5e1;
     }
     .chip.warn { background: rgba(239, 68, 68, 0.14); border-color: rgba(239, 68, 68, 0.4); color: #fca5a5; }
-    .topic-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
+    .topic-card {
       background: var(--surface2);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px;
-      margin-bottom: 8px;
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
     }
-    .topic-row a {
+    .topic-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .yt-btn {
       text-decoration: none;
       background: #dc2626;
       color: #fff;
@@ -205,7 +207,76 @@
       font-size: 0.74rem;
       font-weight: 700;
       white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
     }
+    .yt-btn-sm {
+      text-decoration: none;
+      background: rgba(220, 38, 38, 0.18);
+      border: 1px solid rgba(220, 38, 38, 0.5);
+      color: #fca5a5;
+      padding: 4px 8px;
+      border-radius: 7px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .video-list {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+    }
+    .video-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #0b1220;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 10px;
+      margin-bottom: 6px;
+    }
+    .video-item.watched {
+      border-color: rgba(16, 185, 129, 0.45);
+      opacity: 0.72;
+    }
+    .video-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      min-width: 0;
+    }
+    .video-left input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: #10b981;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .video-title {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .video-item.watched .video-title {
+      text-decoration: line-through;
+      color: #94a3b8;
+    }
+    .video-add-box {
+      background: #0b1220;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px;
+      margin-top: 8px;
+      display: none;
+    }
+    .video-add-box.open { display: block; }
     .teacher-link {
       color: #60a5fa;
       text-decoration: none;
@@ -282,7 +353,7 @@
       transition: opacity 0.2s;
     }
     .toast.show { opacity: 1; }
-    .row-actions { display: flex; gap: 6px; margin-top: 8px; }
+    .row-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
     .mb-8 { margin-bottom: 8px; }
     .mt-8 { margin-top: 8px; }
     .empty { text-align: center; color: var(--muted); font-size: 0.84rem; padding: 18px 8px; }
@@ -355,7 +426,7 @@
 
         <div class="mb-8">
           <label for="weakTopicsInput">Eksik / Yanlış Yapılan Konular (virgülle ayır)</label>
-          <input id="weakTopicsInput" type="text" placeholder="Örn: Problemler, Optik, Mol, Paragraf" />
+          <input id="weakTopicsInput" type="text" placeholder="Örn: Limit, Optik, Mol, Paragraf" />
         </div>
 
         <button type="button" class="btn btn-green" onclick="saveExam()">Denemeyi Kaydet</button>
@@ -395,10 +466,10 @@
       </div>
     </section>
 
-    <!-- 3. EKSİK KONULAR & YOUTUBE -->
+    <!-- 3. EKSİK KONULAR & VİDEO TAKİP -->
     <section class="tab-page" id="page-konu">
       <div class="card">
-        <h2>Hızlı Eksik Konu Ekle</h2>
+        <h2>Konu & Video Takibi Ekle</h2>
         <div class="grid-2 mb-8">
           <div>
             <label for="quickSubject">Ders</label>
@@ -406,15 +477,19 @@
           </div>
           <div>
             <label for="quickTopic">Konu Adı</label>
-            <input id="quickTopic" type="text" placeholder="Örn: Türev, Elektrostatik" />
+            <input id="quickTopic" type="text" placeholder="Örn: Limit, Türev" />
           </div>
+        </div>
+        <div class="mb-8">
+          <label for="quickVideoCount">Kaç Video Var? (opsiyonel, örn: 5 yazarsan 1–5 arası otomatik oluşturur)</label>
+          <input id="quickVideoCount" type="number" min="0" max="30" placeholder="Örn: 5" />
         </div>
         <button type="button" class="btn" onclick="addQuickTopic()">Listeye Ekle</button>
       </div>
 
       <div class="card">
-        <h2>Tekrar Listesi & YouTube Aramaları</h2>
-        <p class="muted mb-8">Ders hocalarını <strong>Ayarlar</strong> sekmesinden istediğin gibi değiştirebilirsin.</p>
+        <h2>Tekrar Listesi & Video Tikleri</h2>
+        <p class="muted mb-8">Her videonun yanındaki <strong>▶ İzle</strong> butonuna basınca YouTube açılır; izleyince kutucuğu tikle. Hocaları <strong>Ayarlar</strong>dan değiştirebilirsin.</p>
         <div id="topicList"><div class="empty">Henüz eksik konu yok.</div></div>
       </div>
     </section>
@@ -470,7 +545,7 @@
     <section class="tab-page" id="page-ayar">
       <div class="card">
         <h2>Ders Hocalarım (YouTube)</h2>
-        <p class="muted mb-8">Her ders için takip ettiğin hocayı yaz. Konular sekmesindeki YouTube aramaları ve hoca bağlantıları otomatik buna göre güncellenir.</p>
+        <p class="muted mb-8">Her ders için takip ettiğin hocayı yaz. Konular sekmesindeki tüm video aramaları ve bağlantılar otomatik buna göre güncellenir.</p>
         <div id="teacherSettings"></div>
         <div class="row-actions mt-8">
           <button type="button" class="btn btn-green" onclick="saveTeachers()">Hocaları Kaydet</button>
@@ -480,7 +555,7 @@
 
       <div class="card">
         <h2>Veri Yedekleme (localStorage)</h2>
-        <p class="muted mb-8">Tüm denemelerin, konu listen ve hoca seçimlerin telefonunun kendi hafızasında tutulur. Başka cihaza geçmeden önce yedek alabilirsin.</p>
+        <p class="muted mb-8">Tüm denemelerin, video tiklerin ve hoca seçimlerin telefonunun kendi hafızasında tutulur.</p>
         <div class="row-actions mb-8">
           <button type="button" class="btn" onclick="exportBackup()">Yedeği Kopyala (JSON)</button>
           <button type="button" class="btn btn-ghost" onclick="downloadBackup()">Dosya İndir</button>
@@ -547,9 +622,13 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
+          const topics = Array.isArray(parsed.topics) ? parsed.topics.map(t => ({
+            ...t,
+            videos: Array.isArray(t.videos) ? t.videos : []
+          })) : [];
           return {
             exams: Array.isArray(parsed.exams) ? parsed.exams : [],
-            topics: Array.isArray(parsed.topics) ? parsed.topics : [],
+            topics,
             teachers: parsed.teachers && typeof parsed.teachers === 'object'
               ? { ...DEFAULT_TEACHERS, ...parsed.teachers }
               : { ...DEFAULT_TEACHERS }
@@ -683,22 +762,38 @@
       return 'Genel';
     }
 
-    function addOrIncrementTopic(subject, name) {
+    function addOrIncrementTopic(subject, name, videoCount = 0) {
       const cleanName = name.trim();
       if (!cleanName) return;
-      const existing = state.topics.find(x => x.name.toLowerCase() === cleanName.toLowerCase());
-      if (existing) {
-        existing.count += 1;
-        existing.subject = subject || existing.subject;
-        existing.done = false;
+      let topic = state.topics.find(x => x.name.toLowerCase() === cleanName.toLowerCase());
+      if (topic) {
+        topic.count += 1;
+        topic.subject = subject || topic.subject;
+        topic.done = false;
+        if (!Array.isArray(topic.videos)) topic.videos = [];
       } else {
-        state.topics.push({
+        topic = {
           id: Date.now() + Math.floor(Math.random() * 1000),
           subject: subject || inferSubjectFromTopic(cleanName),
           name: cleanName,
           count: 1,
-          done: false
-        });
+          done: false,
+          videos: []
+        };
+        state.topics.push(topic);
+      }
+
+      if (videoCount > 0) {
+        const startIdx = topic.videos.length + 1;
+        for (let i = 0; i < videoCount; i++) {
+          const num = startIdx + i;
+          topic.videos.push({
+            id: Date.now() + Math.floor(Math.random() * 100000) + i,
+            title: `${cleanName} ${num}. Video`,
+            url: '',
+            watched: false
+          });
+        }
       }
     }
 
@@ -719,7 +814,7 @@
 
       const weakRaw = document.getElementById('weakTopicsInput').value.trim();
       const weakTopics = weakRaw ? weakRaw.split(',').map(s => s.trim()).filter(Boolean) : [];
-      weakTopics.forEach(t => addOrIncrementTopic(currentType === 'BRANS' ? schema[0].key : inferSubjectFromTopic(t), t));
+      weakTopics.forEach(t => addOrIncrementTopic(currentType === 'BRANS' ? schema[0].key : inferSubjectFromTopic(t), t, 0));
 
       state.exams.push({
         id: Date.now(),
@@ -884,12 +979,14 @@
     function addQuickTopic() {
       const subj = document.getElementById('quickSubject').value;
       const name = document.getElementById('quickTopic').value.trim();
+      const vCount = Math.max(0, Math.min(30, parseInt(document.getElementById('quickVideoCount').value, 10) || 0));
       if (!name) return;
-      addOrIncrementTopic(subj, name);
+      addOrIncrementTopic(subj, name, vCount);
       saveState();
       document.getElementById('quickTopic').value = '';
+      document.getElementById('quickVideoCount').value = '';
       renderTopics();
-      showToast('Konu eklendi!');
+      showToast(vCount > 0 ? `Konu ve ${vCount} video eklendi!` : 'Konu eklendi!');
     }
 
     function toggleTopicDone(id) {
@@ -905,10 +1002,75 @@
       renderTopics();
     }
 
+    function toggleVideoAddBox(topicId) {
+      const box = document.getElementById('vadd_' + topicId);
+      if (box) box.classList.toggle('open');
+    }
+
+    function addVideoToTopic(topicId) {
+      const topic = state.topics.find(t => t.id === topicId);
+      if (!topic) return;
+      if (!Array.isArray(topic.videos)) topic.videos = [];
+      const titleInput = document.getElementById('vtitle_' + topicId);
+      const urlInput = document.getElementById('vurl_' + topicId);
+      const nextNum = topic.videos.length + 1;
+      const title = (titleInput.value || '').trim() || `${topic.name} ${nextNum}. Video`;
+      const url = (urlInput.value || '').trim();
+      topic.videos.push({
+        id: Date.now() + Math.floor(Math.random() * 10000),
+        title,
+        url,
+        watched: false
+      });
+      saveState();
+      renderTopics();
+      showToast('Video eklendi!');
+    }
+
+    function addSeriesToTopic(topicId) {
+      const topic = state.topics.find(t => t.id === topicId);
+      if (!topic) return;
+      const raw = prompt(`${topic.name} için kaç video daha eklensin? (Örn: 5)`, '3');
+      if (!raw) return;
+      const count = Math.max(1, Math.min(30, parseInt(raw, 10) || 0));
+      if (!count) return;
+      if (!Array.isArray(topic.videos)) topic.videos = [];
+      const start = topic.videos.length + 1;
+      for (let i = 0; i < count; i++) {
+        topic.videos.push({
+          id: Date.now() + Math.floor(Math.random() * 100000) + i,
+          title: `${topic.name} ${start + i}. Video`,
+          url: '',
+          watched: false
+        });
+      }
+      saveState();
+      renderTopics();
+      showToast(`${count} video eklendi!`);
+    }
+
+    function toggleVideoWatched(topicId, videoId) {
+      const topic = state.topics.find(t => t.id === topicId);
+      if (!topic || !Array.isArray(topic.videos)) return;
+      const v = topic.videos.find(x => x.id === videoId);
+      if (!v) return;
+      v.watched = !v.watched;
+      saveState();
+      renderTopics();
+    }
+
+    function deleteVideo(topicId, videoId) {
+      const topic = state.topics.find(t => t.id === topicId);
+      if (!topic || !Array.isArray(topic.videos)) return;
+      topic.videos = topic.videos.filter(x => x.id !== videoId);
+      saveState();
+      renderTopics();
+    }
+
     function renderTopics() {
       const wrap = document.getElementById('topicList');
       if (!state.topics.length) {
-        wrap.innerHTML = '<div class="empty">Henüz eksik konu yok.</div>';
+        wrap.innerHTML = '<div class="empty">Henüz eksik konu yok. Yukarıdan "Limit" + "5" yazıp deneyebilirsin.</div>';
         return;
       }
       const sorted = [...state.topics].sort((a, b) => (a.done - b.done) || (b.count - a.count));
@@ -917,17 +1079,62 @@
         const q = encodeURIComponent(`${teacher} ${t.subject} ${t.name} konu anlatımı`.trim());
         const ytUrl = `https://www.youtube.com/results?search_query=${q}`;
         const tUrl = teacher ? `https://www.youtube.com/results?search_query=${encodeURIComponent(teacher)}` : '';
-        return `
-          <div class="topic-row" style="${t.done ? 'opacity:0.55;' : ''}">
-            <div style="flex:1; min-width:0;">
-              <div style="font-weight:700; font-size:0.88rem; ${t.done ? 'text-decoration:line-through;' : ''}">${escapeHtml(t.name)}</div>
-              <div class="muted">${escapeHtml(t.subject)} • ${t.count} kez eksik ${teacher ? `• <a class="teacher-link" href="${tUrl}" target="_blank" rel="noopener">${escapeHtml(teacher)}</a>` : ''}</div>
-              <div class="row-actions" style="margin-top:6px;">
-                <button type="button" class="btn btn-ghost btn-sm" onclick="toggleTopicDone(${t.id})">${t.done ? 'Geri Al' : 'Tamamlandı'}</button>
-                <button type="button" class="btn btn-red btn-sm" onclick="deleteTopic(${t.id})">Sil</button>
+        const videos = Array.isArray(t.videos) ? t.videos : [];
+        const watchedCount = videos.filter(v => v.watched).length;
+        const pct = videos.length ? Math.round((watchedCount / videos.length) * 100) : 0;
+
+        const videosHtml = videos.map(v => {
+          const vSearch = encodeURIComponent(`${teacher} ${v.title} konu anlatımı`.trim());
+          const vUrl = v.url && /^https?:\/\//i.test(v.url) ? v.url : `https://www.youtube.com/results?search_query=${vSearch}`;
+          return `
+            <div class="video-item ${v.watched ? 'watched' : ''}">
+              <div class="video-left">
+                <input type="checkbox" ${v.watched ? 'checked' : ''} onchange="toggleVideoWatched(${t.id}, ${v.id})" />
+                <div class="video-title" onclick="toggleVideoWatched(${t.id}, ${v.id})" style="cursor:pointer;">${escapeHtml(v.title)}</div>
               </div>
+              <a class="yt-btn-sm" href="${vUrl}" target="_blank" rel="noopener">▶ İzle</a>
+              <button type="button" class="btn btn-red btn-sm" style="padding:4px 7px;" onclick="deleteVideo(${t.id}, ${v.id})">×</button>
             </div>
-            <a href="${ytUrl}" target="_blank" rel="noopener">▶ YouTube</a>
+          `;
+        }).join('');
+
+        return `
+          <div class="topic-card" style="${t.done ? 'opacity:0.6;' : ''}">
+            <div class="topic-head">
+              <div style="flex:1; min-width:0;">
+                <div style="font-weight:700; font-size:0.94rem; ${t.done ? 'text-decoration:line-through;' : ''}">${escapeHtml(t.name)}</div>
+                <div class="muted">${escapeHtml(t.subject)} • ${t.count} kez eksik ${teacher ? `• <a class="teacher-link" href="${tUrl}" target="_blank" rel="noopener">${escapeHtml(teacher)}</a>` : ''}</div>
+              </div>
+              <a class="yt-btn" href="${ytUrl}" target="_blank" rel="noopener">▶ YouTube</a>
+            </div>
+
+            ${videos.length ? `
+              <div style="margin-top:8px;">
+                <div style="display:flex; justify-content:space-between; font-size:0.74rem; color:#cbd5e1;">
+                  <span>Video İlerlemesi</span>
+                  <strong>${watchedCount} / ${videos.length} izlendi (%${pct})</strong>
+                </div>
+                <div class="bar-bg"><div class="bar-fill" style="width:${pct}%"></div></div>
+              </div>
+              <div class="video-list">${videosHtml}</div>
+            ` : ''}
+
+            <div class="row-actions">
+              <button type="button" class="btn btn-ghost btn-sm" onclick="addSeriesToTopic(${t.id})">+ Seri Ekle (1..N)</button>
+              <button type="button" class="btn btn-ghost btn-sm" onclick="toggleVideoAddBox(${t.id})">+ Tek Video / Link</button>
+              <button type="button" class="btn btn-ghost btn-sm" onclick="toggleTopicDone(${t.id})">${t.done ? 'Geri Al' : 'Konu Bitti'}</button>
+              <button type="button" class="btn btn-red btn-sm" onclick="deleteTopic(${t.id})">Sil</button>
+            </div>
+
+            <div class="video-add-box" id="vadd_${t.id}">
+              <div class="mb-8">
+                <input id="vtitle_${t.id}" type="text" placeholder="Örn: ${escapeHtml(t.name)} ${videos.length + 1}. Video" style="padding:8px; font-size:0.84rem;" />
+              </div>
+              <div class="mb-8">
+                <input id="vurl_${t.id}" type="url" placeholder="Direkt YouTube linki (boş bırakırsan otomatik arar)" style="padding:8px; font-size:0.84rem;" />
+              </div>
+              <button type="button" class="btn btn-green btn-sm" onclick="addVideoToTopic(${t.id})">Videoyu Ekle</button>
+            </div>
           </div>
         `;
       }).join('');
@@ -1013,7 +1220,7 @@
         if (!Array.isArray(parsed.exams) || !Array.isArray(parsed.topics)) throw new Error('bad');
         state = {
           exams: parsed.exams,
-          topics: parsed.topics,
+          topics: parsed.topics.map(t => ({ ...t, videos: Array.isArray(t.videos) ? t.videos : [] })),
           teachers: parsed.teachers && typeof parsed.teachers === 'object'
             ? { ...DEFAULT_TEACHERS, ...parsed.teachers }
             : { ...state.teachers }
@@ -1029,7 +1236,7 @@
     }
 
     function resetAllData() {
-      if (!confirm('Tüm deneme, konu ve hoca verilerin kalıcı olarak silinecek. Emin misin?')) return;
+      if (!confirm('Tüm deneme, konu, video ve hoca verilerin kalıcı olarak silinecek. Emin misin?')) return;
       state = { exams: [], topics: [], teachers: { ...DEFAULT_TEACHERS } };
       saveState();
       renderAnalysis();
