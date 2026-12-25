@@ -206,6 +206,20 @@
       font-weight: 700;
       white-space: nowrap;
     }
+    .teacher-link {
+      color: #60a5fa;
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .teacher-setting-row {
+      display: grid;
+      grid-template-columns: 95px 1fr;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .teacher-setting-row label { margin-bottom: 0; }
+    .teacher-setting-row input { padding: 8px 10px; font-size: 0.86rem; }
     .chart-box {
       width: 100%;
       background: #0b1220;
@@ -388,14 +402,7 @@
         <div class="grid-2 mb-8">
           <div>
             <label for="quickSubject">Ders</label>
-            <select id="quickSubject">
-              <option value="Matematik">Matematik (Mert Hoca)</option>
-              <option value="Fizik">Fizik (Özcan Aykın)</option>
-              <option value="Kimya">Kimya (Görkem Şahin)</option>
-              <option value="Biyoloji">Biyoloji</option>
-              <option value="Türkçe">Türkçe</option>
-              <option value="Sosyal">Sosyal</option>
-            </select>
+            <select id="quickSubject"></select>
           </div>
           <div>
             <label for="quickTopic">Konu Adı</label>
@@ -407,7 +414,7 @@
 
       <div class="card">
         <h2>Tekrar Listesi & YouTube Aramaları</h2>
-        <p class="muted mb-8">Denemelerde yazdığın ve buradan eklediğin konular sıklığa göre sıralanır.</p>
+        <p class="muted mb-8">Ders hocalarını <strong>Ayarlar</strong> sekmesinden istediğin gibi değiştirebilirsin.</p>
         <div id="topicList"><div class="empty">Henüz eksik konu yok.</div></div>
       </div>
     </section>
@@ -459,17 +466,27 @@
       </div>
     </section>
 
-    <!-- 5. AYARLAR / YEDEK -->
+    <!-- 5. AYARLAR / HOCALAR / YEDEK -->
     <section class="tab-page" id="page-ayar">
       <div class="card">
+        <h2>Ders Hocalarım (YouTube)</h2>
+        <p class="muted mb-8">Her ders için takip ettiğin hocayı yaz. Konular sekmesindeki YouTube aramaları ve hoca bağlantıları otomatik buna göre güncellenir.</p>
+        <div id="teacherSettings"></div>
+        <div class="row-actions mt-8">
+          <button type="button" class="btn btn-green" onclick="saveTeachers()">Hocaları Kaydet</button>
+          <button type="button" class="btn btn-ghost" onclick="resetTeachers()">Varsayılana Dön</button>
+        </div>
+      </div>
+
+      <div class="card">
         <h2>Veri Yedekleme (localStorage)</h2>
-        <p class="muted mb-8">Tüm denemelerin ve konu listen telefonunun kendi hafızasında tutulur. Başka cihaza geçmeden veya tarayıcı verisini temizlemeden önce yedek alabilirsin.</p>
+        <p class="muted mb-8">Tüm denemelerin, konu listen ve hoca seçimlerin telefonunun kendi hafızasında tutulur. Başka cihaza geçmeden önce yedek alabilirsin.</p>
         <div class="row-actions mb-8">
           <button type="button" class="btn" onclick="exportBackup()">Yedeği Kopyala (JSON)</button>
           <button type="button" class="btn btn-ghost" onclick="downloadBackup()">Dosya İndir</button>
         </div>
         <label for="importBox">Yedek Geri Yükle (JSON yapıştır)</label>
-        <textarea id="importBox" rows="4" placeholder='{"exams": [...], "topics": [...]}'></textarea>
+        <textarea id="importBox" rows="4" placeholder='{"exams": [...], "topics": [...], "teachers": {...}}'></textarea>
         <button type="button" class="btn btn-green mt-8" onclick="importBackup()">Yedeği Yükle</button>
       </div>
 
@@ -485,11 +502,22 @@
     <button type="button" data-page="page-analiz" onclick="switchTab('page-analiz', this)"><span class="ico">📊</span>Analiz</button>
     <button type="button" data-page="page-konu" onclick="switchTab('page-konu', this)"><span class="ico">🎯</span>Konular</button>
     <button type="button" data-page="page-puan" onclick="switchTab('page-puan', this)"><span class="ico">🧮</span>Sıralama</button>
-    <button type="button" data-page="page-ayar" onclick="switchTab('page-ayar', this)"><span class="ico">⚙️</span>Yedek</button>
+    <button type="button" data-page="page-ayar" onclick="switchTab('page-ayar', this)"><span class="ico">⚙️</span>Ayarlar</button>
   </nav>
 
   <script>
     const STORAGE_KEY = 'yks_analiz_v2_data';
+
+    const SUBJECTS = ['Matematik', 'Fizik', 'Kimya', 'Biyoloji', 'Türkçe', 'Sosyal'];
+
+    const DEFAULT_TEACHERS = {
+      'Matematik': 'Mert Hoca',
+      'Fizik': 'Özcan Aykın',
+      'Kimya': 'Görkem Şahin Benim Hocam',
+      'Biyoloji': '',
+      'Türkçe': '',
+      'Sosyal': ''
+    };
 
     const BRANCH_SCHEMAS = {
       TYT: [
@@ -511,16 +539,6 @@
       'AYT Matematik': 40, 'AYT Fizik': 14, 'AYT Kimya': 13, 'AYT Biyoloji': 13
     };
 
-    const TEACHER_MAP = {
-      'Matematik': 'Mert Hoca',
-      'TYT Matematik': 'Mert Hoca',
-      'AYT Matematik': 'Mert Hoca',
-      'Fizik': 'Özcan Aykın',
-      'AYT Fizik': 'Özcan Aykın',
-      'Kimya': 'Görkem Şahin Benim Hocam',
-      'AYT Kimya': 'Görkem Şahin Benim Hocam'
-    };
-
     let currentType = 'TYT';
     let state = loadState();
 
@@ -529,15 +547,26 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          return { exams: Array.isArray(parsed.exams) ? parsed.exams : [], topics: Array.isArray(parsed.topics) ? parsed.topics : [] };
+          return {
+            exams: Array.isArray(parsed.exams) ? parsed.exams : [],
+            topics: Array.isArray(parsed.topics) ? parsed.topics : [],
+            teachers: parsed.teachers && typeof parsed.teachers === 'object'
+              ? { ...DEFAULT_TEACHERS, ...parsed.teachers }
+              : { ...DEFAULT_TEACHERS }
+          };
         }
       } catch (e) {}
-      return { exams: [], topics: [] };
+      return { exams: [], topics: [], teachers: { ...DEFAULT_TEACHERS } };
     }
 
     function saveState() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       document.getElementById('headerCount').textContent = state.exams.length + ' Deneme';
+    }
+
+    function getTeacher(subject) {
+      const clean = String(subject || '').replace(/^(TYT |AYT )/, '');
+      return (state.teachers && state.teachers[clean]) ? state.teachers[clean].trim() : '';
     }
 
     function showToast(msg) {
@@ -553,7 +582,49 @@
       document.querySelectorAll('nav.bottom-nav button').forEach(b => b.classList.remove('active'));
       if (btn) btn.classList.add('active');
       if (pageId === 'page-analiz') renderAnalysis();
-      if (pageId === 'page-konu') renderTopics();
+      if (pageId === 'page-konu') { renderQuickSubjectOptions(); renderTopics(); }
+      if (pageId === 'page-ayar') renderTeacherSettings();
+    }
+
+    function renderQuickSubjectOptions() {
+      const sel = document.getElementById('quickSubject');
+      const prev = sel.value;
+      sel.innerHTML = SUBJECTS.map(s => {
+        const t = getTeacher(s);
+        return `<option value="${s}">${s}${t ? ' (' + escapeHtml(t) + ')' : ''}</option>`;
+      }).join('');
+      if (prev && SUBJECTS.includes(prev)) sel.value = prev;
+    }
+
+    function renderTeacherSettings() {
+      const wrap = document.getElementById('teacherSettings');
+      wrap.innerHTML = SUBJECTS.map((s, i) => `
+        <div class="teacher-setting-row">
+          <label for="teacher_${i}">${s}</label>
+          <input id="teacher_${i}" type="text" placeholder="Örn: Kanal / Hoca adı" value="${escapeHtml(state.teachers[s] || '')}" />
+        </div>
+      `).join('');
+    }
+
+    function saveTeachers() {
+      SUBJECTS.forEach((s, i) => {
+        const el = document.getElementById('teacher_' + i);
+        state.teachers[s] = el ? el.value.trim() : '';
+      });
+      saveState();
+      renderQuickSubjectOptions();
+      renderTopics();
+      showToast('Hocalar kaydedildi!');
+    }
+
+    function resetTeachers() {
+      if (!confirm('Hoca listesi varsayılana dönsün mü?')) return;
+      state.teachers = { ...DEFAULT_TEACHERS };
+      saveState();
+      renderTeacherSettings();
+      renderQuickSubjectOptions();
+      renderTopics();
+      showToast('Varsayılana dönüldü');
     }
 
     function setExamType(type) {
@@ -697,7 +768,6 @@
 
       drawChart(list);
 
-      // Branch averages
       const bMap = {};
       list.forEach(e => {
         Object.entries(e.branches || {}).forEach(([k, v]) => {
@@ -725,7 +795,6 @@
         }).join('');
       }
 
-      // Exam list (newest first)
       const listWrap = document.getElementById('examList');
       if (!list.length) {
         listWrap.innerHTML = '<div class="empty">Henüz kayıtlı deneme yok.</div>';
@@ -772,7 +841,6 @@
       const maxV = Math.ceil(Math.max(...nets) + 5);
       const range = Math.max(10, maxV - minV);
 
-      // Grid
       ctx.strokeStyle = '#1e293b';
       ctx.lineWidth = 1;
       for (let i = 0; i <= 4; i++) {
@@ -788,7 +856,6 @@
         ctx.fillText(label, padL - 6, y + 4);
       }
 
-      // Line
       ctx.strokeStyle = '#3b82f6';
       ctx.lineWidth = 3;
       ctx.beginPath();
@@ -800,7 +867,6 @@
       });
       ctx.stroke();
 
-      // Points
       list.forEach((e, i) => {
         const x = list.length === 1 ? (padL + (w - padL - padR) / 2) : padL + (i / (list.length - 1)) * (w - padL - padR);
         const y = padT + ((maxV - e.totalNet) / range) * (h - padT - padB);
@@ -847,14 +913,15 @@
       }
       const sorted = [...state.topics].sort((a, b) => (a.done - b.done) || (b.count - a.count));
       wrap.innerHTML = sorted.map(t => {
-        const teacher = TEACHER_MAP[t.subject] || '';
+        const teacher = getTeacher(t.subject);
         const q = encodeURIComponent(`${teacher} ${t.subject} ${t.name} konu anlatımı`.trim());
         const ytUrl = `https://www.youtube.com/results?search_query=${q}`;
+        const tUrl = teacher ? `https://www.youtube.com/results?search_query=${encodeURIComponent(teacher)}` : '';
         return `
           <div class="topic-row" style="${t.done ? 'opacity:0.55;' : ''}">
             <div style="flex:1; min-width:0;">
               <div style="font-weight:700; font-size:0.88rem; ${t.done ? 'text-decoration:line-through;' : ''}">${escapeHtml(t.name)}</div>
-              <div class="muted">${escapeHtml(t.subject)} • ${t.count} kez eksik ${teacher ? '• ' + teacher : ''}</div>
+              <div class="muted">${escapeHtml(t.subject)} • ${t.count} kez eksik ${teacher ? `• <a class="teacher-link" href="${tUrl}" target="_blank" rel="noopener">${escapeHtml(teacher)}</a>` : ''}</div>
               <div class="row-actions" style="margin-top:6px;">
                 <button type="button" class="btn btn-ghost btn-sm" onclick="toggleTopicDone(${t.id})">${t.done ? 'Geri Al' : 'Tamamlandı'}</button>
                 <button type="button" class="btn btn-red btn-sm" onclick="deleteTopic(${t.id})">Sil</button>
@@ -901,7 +968,6 @@
       const diploma = Math.max(50, Math.min(100, parseFloat(document.getElementById('calcObp').value) || 80));
       const kirik = document.getElementById('calcKirik').checked;
 
-      // Yaklaşık Sayısal ham puan modeli (100 taban + TYT ~1.33 + AYT ~3.00)
       const ham = Math.min(500, 100 + tyt * 1.33 + ayt * 3.00);
       const obpKatki = diploma * 5 * (kirik ? 0.06 : 0.12);
       const yerl = ham + obpKatki;
@@ -945,8 +1011,17 @@
       try {
         const parsed = JSON.parse(document.getElementById('importBox').value);
         if (!Array.isArray(parsed.exams) || !Array.isArray(parsed.topics)) throw new Error('bad');
-        state = parsed;
+        state = {
+          exams: parsed.exams,
+          topics: parsed.topics,
+          teachers: parsed.teachers && typeof parsed.teachers === 'object'
+            ? { ...DEFAULT_TEACHERS, ...parsed.teachers }
+            : { ...state.teachers }
+        };
         saveState();
+        renderTeacherSettings();
+        renderQuickSubjectOptions();
+        renderTopics();
         showToast('Yedek geri yüklendi!');
       } catch (e) {
         alert('Geçersiz JSON formatı.');
@@ -954,11 +1029,13 @@
     }
 
     function resetAllData() {
-      if (!confirm('Tüm deneme ve konu verilerin kalıcı olarak silinecek. Emin misin?')) return;
-      state = { exams: [], topics: [] };
+      if (!confirm('Tüm deneme, konu ve hoca verilerin kalıcı olarak silinecek. Emin misin?')) return;
+      state = { exams: [], topics: [], teachers: { ...DEFAULT_TEACHERS } };
       saveState();
       renderAnalysis();
       renderTopics();
+      renderTeacherSettings();
+      renderQuickSubjectOptions();
       showToast('Sıfırlandı.');
     }
 
@@ -970,6 +1047,8 @@
     document.getElementById('examDate').value = new Date().toISOString().slice(0, 10);
     saveState();
     renderBranchInputs();
+    renderQuickSubjectOptions();
+    renderTeacherSettings();
   </script>
 </body>
 </html>
